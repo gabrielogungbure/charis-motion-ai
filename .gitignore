@@ -1,0 +1,12 @@
+# Generated development files
+build/
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+.env
+.env.*
+*.key
+*.pem
+# Local simulation run exports
+Charis_Motion_AI_Run_*.json

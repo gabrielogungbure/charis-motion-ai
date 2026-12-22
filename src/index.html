@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- MIT License
+
+Copyright (c) 2026 Gabriel Ogungbure
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Charis Motion AI · Robotics Lab</title><style>/*__CSS__*/</style></head>
+<body>
+<header class="top">
+  <div class="brand"><div class="brandmark"><span></span><span></span><span></span></div><div><strong>CHARIS <em>MOTION</em> AI</strong><small>ROBOTIC INTELLIGENCE LAB</small></div></div>
+  <div class="topcenter"><span class="live-dot"></span> Local simulation <span class="divider"></span> <span>Research prototype v0.1.0</span></div>
+  <div class="topactions"><button id="help" class="ghost" aria-label="Help and limitations">Guide ↗</button><button id="export" class="button ghost">↓ Export run</button></div>
+</header>
+<main>
+ <section class="intro"><div><p class="eyebrow">PHYSICAL AI · TEST CELL 01</p><h1>Robotic sorting lab</h1><p class="sub">Plan, inspect and execute a simulated pick-and-place task.</p></div><div class="state-chip"><i id="statusDot"></i><div><small>EXECUTION STATE</small><strong id="stateText">Ready to plan</strong></div></div></section>
+ <div class="layout">
+  <div class="left">
+   <section class="panel scene-panel">
+    <div class="panelhead"><div><h2>Simulation viewport</h2><small>UR5e-inspired arm · RG2-FT-inspired gripper · synthetic vision</small></div><div class="scene-controls"><button id="viewIso" class="mini selected">Iso</button><button id="viewTop" class="mini">Top</button><button id="viewReset" class="mini" title="Reset camera">⟲</button></div></div>
+    <div id="sceneWrap"><canvas id="scene" aria-label="Interactive 3D projection of a simulated robotic inspection cell"></canvas><div class="scene-overlay"><div class="scene-tag"><span></span> DIGITAL CELL · SIM ONLY</div><div class="scene-key"><span class="good-dot"></span> Acceptable <span class="bad-dot"></span> Defective</div></div><div class="scene-tip">Drag to orbit · Scroll to zoom</div><div class="axis" aria-hidden="true"><b>X</b><b>Y</b><b>Z</b></div></div>
+    <div class="scene-footer"><span class="legend"><span class="live-dot"></span> <strong>SIM</strong> <span id="sceneState">Awaiting task</span></span><div class="inline-controls"><button id="belt" class="button ghost">▶ Conveyor</button><label class="speed-label">Time scale <select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label><button id="reset" class="button ghost">↺ Reset cell</button></div></div>
+   </section>
+   <div class="metrics">
+    <div class="metric"><span>INSPECTED</span><strong id="mInspected">0<span> / 6</span></strong><small>Observations</small></div>
+    <div class="metric"><span>SORTED</span><strong id="mSorted">0<span> / 6</span></strong><small>Completed placements</small></div>
+    <div class="metric"><span>ACCEPTED / REJECTED</span><strong><em id="mAccept">0</em><span> / </span><em class="reject-text" id="mReject">0</em></strong><small>Bin counts</small></div>
+    <div class="metric"><span>EXECUTION TIME</span><strong id="mTime">0.0<span> s</span></strong><small>Simulation seconds</small></div>
+   </div>
+   <section class="panel tablepanel"><div class="panelhead"><div><h2>Perception &amp; object state</h2><small>Simulated labels, not live camera detections</small></div><span class="pill"><i></i> SYNTHETIC SENSOR</span></div>
+    <div class="table-scroll"><table><thead><tr><th>PRODUCT</th><th>GROUND TRUTH</th><th>OBSERVATION</th><th>CONFIDENCE</th><th>LOCATION</th></tr></thead><tbody id="objectRows"></tbody></table></div>
+   </section>
+  </div>
+  <aside class="right">
+   <section class="panel task-panel"><div class="panelhead"><div><h2>Task agent</h2><small>Offline constrained-language planner</small></div><span class="pill">LOCAL</span></div>
+    <div class="section-body">
+      <label for="command">Describe the task</label><textarea id="command" rows="3">Inspect the conveyor and sort defective products into the reject bin.</textarea>
+      <div class="examples"><button data-task="Inspect all products on the conveyor.">Inspect all</button><button data-task="Sort all products into their correct bins.">Sort all</button><button data-task="Sort defective products into the reject bin.">Reject defective</button></div>
+      <button class="button primary wide" id="plan">Generate plan <span>→</span></button>
+      <div class="plan-note" id="message" role="status" aria-live="polite">Enter a task to generate a plan. No robot hardware can be accessed.</div>
+     </div>
+     <div class="pipeline"><div class="pipeline-head"><h3>Execution plan</h3><span id="stepCount">No steps</span></div><div class="progress"><span id="progress"></span></div><div id="steps" class="steps"><div class="empty-plan">Your generated sequence will appear here.</div></div></div>
+     <div class="execute"><button id="run" class="button primary wide" disabled>✓ Approve &amp; start</button><div class="execute-row"><button id="pause" class="button ghost" disabled>Ⅱ Pause</button><button id="stop" class="button stop" disabled>■ Simulation stop</button></div></div>
+   </section>
+   <section class="panel telemetry"><div class="panelhead"><div><h2>Robot telemetry</h2><small>Model-derived state</small></div><span class="pill">SIM</span></div><div class="section-body">
+    <div class="tele-grid"><div><small>TCP X</small><strong id="tcpX">0.00</strong><span> m</span></div><div><small>TCP Y</small><strong id="tcpY">−0.20</strong><span> m</span></div><div><small>TCP Z</small><strong id="tcpZ">1.25</strong><span> m</span></div></div>
+    <div class="tele-row"><span>Gripper</span><strong id="gripper">Open</strong></div><div class="tele-row"><span>Grip force</span><strong id="force">0 N</strong></div><div class="tele-row"><span>Real hardware connection</span><strong class="teal-text">Disabled</strong></div>
+    <label for="fault" class="fault-label">Test scenario</label><select id="fault"><option value="none">Nominal operation</option><option value="uncertain">Low vision confidence</option><option value="obstacle">Motion zone obstacle</option><option value="force">Excess grip force</option></select>
+    <p class="fine">Fault injection exercises simulated stops only. Not a safety-rated controller.</p>
+   </div></section>
+   <section class="panel logpanel"><div class="panelhead"><h2>Event log</h2><span id="logCount" class="pill">1 EVENT</span></div><div id="logs" class="logs" role="log" aria-live="off"></div></section>
+  </aside>
+ </div>
+ <footer>Charis Motion AI v0.1.0 · Simulation-only research prototype · Simplified kinematics and rule-based planner · No live equipment commands.</footer>
+</main>
+<dialog id="guide"><div class="guide-head"><div><p class="eyebrow">CHARIS MOTION AI</p><h2>Quick start &amp; limitations</h2></div><button id="closeGuide" class="mini">×</button></div><p>Use the local planner to inspect or sort products in the simulated conveyor cell.</p><ol><li>Choose a sample task or type a supported command.</li><li>Generate the plan, review the sequence, then approve and start.</li><li>Pause or stop as needed. A stopped run requires resetting the cell.</li><li>Choose a fault scenario to study simulated protective responses.</li><li>Export the run log as JSON for research analysis.</li></ol><h3>Research boundaries</h3><p>This is an illustrative 3D projection with a simplified analytic two-link arm model, not an OEM UR5e digital twin. Perception uses scripted object metadata and the RG2-FT-inspired force value is synthetic. No learned VLA, camera processing, rigid-body physics, certified collision checks or robot/PLC commands are implemented. No API key is needed. All processing is local.</p><button id="closeGuideBottom" class="button primary wide">Back to lab</button></dialog>
+<script>/*__ENGINE__*/</script><script>/*__APP__*/</script>
+</body></html>
